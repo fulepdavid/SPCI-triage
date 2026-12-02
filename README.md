@@ -4,7 +4,8 @@
 - Ne vesszen el adat, ha nem megy végig a kérdéssor
 - Szül. dátum, TAJ stb. adatbevitel ellenőrzése
 - a kérdések sorrendje nem logikus (hol fáj, személyes adatok, többi kérdés...)
-- ## COMEN eszköz
+
+## COMEN eszköz
 
 - A monitort DHCP-re állítottuk, és megkapta a 10.64.5.217 IP címet
 - Eszköz IP címének beállítása: Menu -> System -> Maintain -> Network Setup -> LAN1 IP

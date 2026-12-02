@@ -2,14 +2,14 @@
 from datetime import datetime
 
 DIGITS = "0123456789"
-TAJ_WEIGHTS = (2, 4, 6, 8, 10, 3, 5, 7)
+TAJ_WEIGHTS = (3, 7, 3, 7, 3, 7, 3, 7)
 
 
 def taj_check_ok(taj):
-    """Hungarian TAJ check digit. Verify the weights against a known valid TAJ before enabling."""
+    """Hungarian TAJ check digit: weighted sum of the first 8 digits, mod 10.
+    Rule not yet verified against an official source. Keep check_digit off until it is."""
     total = sum(int(d) * w for d, w in zip(taj[:8], TAJ_WEIGHTS))
-    remainder = total % 11
-    return remainder != 10 and remainder == int(taj[8])
+    return total % 10 == int(taj[8])
 
 
 def validate(question, value):
