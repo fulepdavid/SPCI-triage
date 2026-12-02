@@ -2,6 +2,8 @@
 
 - **Accept new patients ablak ne ugrojon fel: A kódban benne van, hogy kattintsunk az ezt eltütnető helyre, de a valóságban mégsem tűnik el. Az egérszimulátorral sem lehet lekattintani. Először azonban kb. egy órát kell várni, hogy előjöjjön így a megoldása igencsak lassú.**
 - Ne vesszen el adat, ha nem megy végig a kérdéssor
+- Szül. dátum, TAJ stb. adatbevitel ellenőrzése
+- a kérdések sorrendje nem logikus (hol fáj, személyes adatok, többi kérdés...)
 - ## COMEN eszköz
 
 - A monitort DHCP-re állítottuk, és megkapta a 10.64.5.217 IP címet
