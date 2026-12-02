@@ -14,6 +14,10 @@ from widgets import VirtualKeyboard
 
 log = logging.getLogger("questions")
 
+COMPACT_MAX_OPTIONS = 3
+COMPACT_MAX_CHARS = 18
+COMPACT_CARD_W = 400
+COMPACT_CARD_H = 200
 
 def _action_button(parent, text, command, **overrides):
     style = dict(
@@ -54,6 +58,7 @@ def bp_answer(r):
             "measured_at": r["measured_at"],
         },
     }
+
 
 
 def _answer_hu(value):
@@ -177,6 +182,48 @@ def evaluate_triage(answers):
 class QuestionMixin:
     """Renders one question at a time and stores the answers."""
 
+ 
+    def _is_compact(self, q):
+        options = q["options"]
+        if not 2 <= len(options) <= COMPACT_MAX_OPTIONS:
+            return False
+        return all(len(self.tr(opt)) <= COMPACT_MAX_CHARS for opt in options)
+
+    def _show_compact_choice(self, q):
+        self.choice_var = tk.StringVar(value="")
+        self.choice_widgets = []
+
+        # One row, centred both ways in the question area. Nothing stretches.
+        row = ctk.CTkFrame(self.btn_frame, fg_color="transparent")
+        row.pack(expand=True)
+
+        for i, opt in enumerate(q["options"]):
+            card = ctk.CTkFrame(row, fg_color=COLORS["white"], border_width=1.5,
+                                border_color=COLORS["border"], corner_radius=14,
+                                width=COMPACT_CARD_W, height=COMPACT_CARD_H)
+            card.grid(row=0, column=i, padx=14, pady=10)
+            card.grid_propagate(False)
+
+            radio = ctk.CTkRadioButton(
+                card,
+                text=self.tr(opt),
+                variable=self.choice_var,
+                value=str(i),
+                font=FONTS["body"],
+                text_color=COLORS["text"],
+                fg_color=COLORS["primary"],
+                hover_color=COLORS["primary_hover"],
+                border_color=COLORS["muted"],
+                border_width_unchecked=3,
+                border_width_checked=6,
+                radiobutton_width=35,
+                radiobutton_height=35,
+                command=lambda o=opt, idx=i: self.select_option(o, idx),
+            )
+            radio.place(relx=0.5, rely=0.5, anchor="center")
+            card.bind("<Button-1>", lambda e, r=radio: r.invoke())
+            self.choice_widgets.append(card)
+
     def _new_btn_frame(self):
         frame = ctk.CTkFrame(self.q_frame, fg_color="transparent")
         frame.pack(fill="both", expand=True, padx=42, pady=35)
@@ -243,6 +290,10 @@ class QuestionMixin:
         return True
 
     def show_choice_question(self, q):
+        if self._is_compact(q):
+            self._show_compact_choice(q)
+            return
+
         cols = q.get("layout", {}).get("cols", 1)
         options = q["options"]
 
