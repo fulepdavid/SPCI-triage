@@ -51,7 +51,7 @@ BP_STEP = [
     {
         "type": "button",
         "text": {
-            "hu": "Helyezze fel a vérnyomásmérőt és oxigenmérőt, majd nyomja meg a gombot.",
+            "hu": "Helyezze fel a vérnyomásmérőt és oxigénmérőt, majd nyomja meg a gombot.",
             "en": "Put on the blood pressure and oxygen meter, then press the button.",
         },
         "label": {"hu": "Mérés indítása", "en": "Start measurement"},
