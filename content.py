@@ -15,6 +15,10 @@ TAJSZAM_QUESTION = {
     "text": {"hu": "Adja meg a TAJ számát", "en": "Input your TAJ number"},
     "answer_label": {"hu": "Beteg TAJ száma", "en": "Patient's TAJ number"},
     "error_label": {"hu": "Adja meg a TAJ számát (9 számjegy)", "en": "Enter your TAJ number (9 numbers)"},
+    "check_error_label": {
+        "hu": "A TAJ szám nem tűnik helyesnek. Kérjük, ellenőrizze, és írja be újra.",
+        "en": "This TAJ number does not look correct. Please check it and enter it again.",
+    },
     "placeholder": "Adja meg a TAJ számát",
     "required": True,
     "validate": {"length": 9, "digits_only": True, "check_digit": True},
@@ -26,9 +30,12 @@ EVSZAM_QUESTION = {
     "text": {"hu": "Adja meg a születési dátumát", "en": "Input your date of birth"},
     "answer_label": {"hu": "Beteg születési dátuma", "en": "Patient's date of birth"},
     "error_label": {"hu": "Adja meg a születési dátumát", "en": "Enter your date of birth"},
+    "range_error_label": {"hu": "A dátum 1900 és a mai nap közé essen",
+                          "en": "The date must be between 1900 and today"},
     "placeholder": "Adja meg a születési dátumát",
     "required": True,
-    "validate": {"length": 8, "digits_only": True, "date_format": "%Y%m%d"},
+    "validate": {"length": 8, "digits_only": True, "date_format": "%Y%m%d",
+                 "min_year": 1900, "not_future": True},
 }
 
 YES_NO_OPTIONS = [
