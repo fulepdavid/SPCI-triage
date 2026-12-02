@@ -1,3 +1,4 @@
+from datetime import datetime
 import queue
 import random
 import time
@@ -53,7 +54,126 @@ def bp_answer(r):
             "measured_at": r["measured_at"],
         },
     }
-        
+
+
+def _answer_hu(value):
+    if isinstance(value, dict):
+        return value.get("hu")
+    return value
+
+
+def _is_yes(value):
+    text = _answer_hu(value)
+    if isinstance(text, str):
+        return text.strip().lower() == "igen"
+    return False
+
+
+def _to_float(value):
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.replace(",", ".").split()[0])
+        except ValueError:
+            return None
+    return None
+
+
+def _bp_data(answers):
+    for entry in answers:
+        val = entry.get("answer")
+        if isinstance(val, dict) and isinstance(val.get("data"), dict):
+            return val["data"]
+    return {}
+
+
+def evaluate_triage(answers):
+    """Computes the triage category (T2-T5) from recorded answers and vitals.
+    Returns None for questionnaires without triage rules."""
+    by_id = {entry["id"]: entry["answer"] for entry in answers if entry.get("id")}
+
+    # --- 1. Láz ---
+    if "LAZ_KIUTES" in by_id:
+        if _is_yes(by_id.get("LAZ_KIUTES")) or _is_yes(by_id.get("LAZ_DAGANAT_IMMUN")):
+            return "T2"
+
+        temp = _to_float(by_id.get("LAZ_HOMERSEKLET"))
+        bp = _bp_data(answers)
+        sys_bp = _to_float(bp.get("nibp_sys"))
+        hr = _to_float(bp.get("nibp_pulse"))
+        if hr is None:
+            hr = _to_float(bp.get("spo2_pulse"))
+
+        flags = [
+            None if temp is None else temp > 38.0,
+            None if sys_bp is None else sys_bp < 100.0,
+            None if hr is None else hr > 100.0,
+        ]
+        positives = sum(1 for f in flags if f is True)
+        missing = sum(1 for f in flags if f is None)
+
+        if positives >= 2:
+            return "T3"
+        if missing > 0:
+            return "Nem meghatározható (hiányzó mérési adat)"
+        if positives == 1:
+            return "T4"
+        return "T5"
+
+    # --- 2. Mellkasi fájdalom ---
+    if "MELLKAS_KARDIOLOGIA" in by_id:
+        if _is_yes(by_id.get("MELLKAS_KARDIOLOGIA")) or _is_yes(by_id.get("MELLKAS_NYOMO")):
+            return "T2"
+
+        intensity = (_answer_hu(by_id.get("MELLKAS_EROSSEG")) or "").strip().lower()
+        over_2_weeks = _is_yes(by_id.get("MELLKAS_KET_HET"))
+        deep_pain = _is_yes(by_id.get("MELLKAS_MELYEN"))
+
+        if "8" in intensity:
+            if not over_2_weeks and deep_pain:
+                return "T2"
+            if over_2_weeks and not deep_pain:
+                return "T4"
+            return "T3"
+
+        if "4 és 7" in intensity:
+            if not over_2_weeks and deep_pain:
+                return "T3"
+            if over_2_weeks and not deep_pain:
+                return "T5"
+            return "T4"
+
+        if "4 alatt" in intensity:
+            if over_2_weeks and not deep_pain:
+                return "T5"
+            return "T4"
+
+        return "Nem meghatározható"
+
+    # --- 3. Orrvérzés ---
+    if "ORR_VERZEKENYSEG" in by_id:
+        bleeding_disorder = _is_yes(by_id.get("ORR_VERZEKENYSEG"))
+        icu = _is_yes(by_id.get("ORR_INTENZIV"))
+        controlled = _is_yes(by_id.get("ORR_CSILLAPITHATO"))
+        currently_bleeding = _is_yes(by_id.get("ORR_JELENLEG_VERZIK"))
+        first_time = _is_yes(by_id.get("ORR_ELSO_ALKALOM"))
+
+        if bleeding_disorder and icu:
+            return "T2"
+        if not controlled:
+            return "T2"
+        if bleeding_disorder:
+            return "T3"
+        if currently_bleeding:
+            return "T3"
+        if first_time:
+            return "T4"
+        return "T5"
+
+    return None
+
+
 class QuestionMixin:
     """Renders one question at a time and stores the answers."""
 
@@ -62,12 +182,26 @@ class QuestionMixin:
         frame.pack(fill="both", expand=True, padx=42, pady=35)
         return frame
 
+    def _should_show_question(self, q):
+        cond = q.get("show_if")
+        if not cond:
+            return True
+        target_id, expected_hu = cond
+        for entry in self.session["answers"]:
+            if entry.get("id") == target_id:
+                return _answer_hu(entry.get("answer")) == expected_hu
+        return False
+
     def show_question(self):
         self.btn_frame.destroy()
         self.btn_frame = self._new_btn_frame()
 
         questions = self.q_data["questions"]
+        while self.session["index"] < len(questions) and not self._should_show_question(questions[self.session["index"]]):
+            self.session["index"] += 1
+
         if self.session["index"] >= len(questions):
+            self.session["triage"] = evaluate_triage(self.session["answers"])
             self.finish_questionnaire()
             return
 
@@ -282,6 +416,19 @@ class QuestionMixin:
             value = round(random.uniform(36.2, 39.5), 1)
         elif device == "pulse":
             value = random.randint(55, 120)
+        elif device == "bp":
+            sys_bp = random.randint(90, 145)
+            dia_bp = random.randint(60, 95)
+            pulse = random.randint(60, 115)
+            value = bp_answer({
+                "nibp_sys": sys_bp,
+                "nibp_dia": dia_bp,
+                "nibp_mean": round((sys_bp + 2 * dia_bp) / 3),
+                "nibp_pulse": pulse,
+                "spo2": random.randint(94, 100),
+                "spo2_pulse": pulse,
+                "measured_at": datetime.now().isoformat(timespec="seconds"),
+            })
         else:
             value = None
         self.answer(value)

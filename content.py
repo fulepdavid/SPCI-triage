@@ -31,6 +31,11 @@ EVSZAM_QUESTION = {
     "validate": {"length": 8, "digits_only": True, "date_format": "%Y%m%d"},
 }
 
+YES_NO_OPTIONS = [
+    {"hu": "Igen", "en": "Yes"},
+    {"hu": "Nem", "en": "No"},
+]
+
 # Step 1 of every questionnaire.
 PERSONAL_DATA = [NAME_QUESTION, TAJSZAM_QUESTION, EVSZAM_QUESTION]
 
@@ -91,7 +96,7 @@ APP = {
             ({"hu": "Hasi/Emésztési", "en": "Abdominal/Digestive"}, None),
             ({"hu": "Nőgyógyászati", "en": "Gynecological"}, None),
             ({"hu": "Fájdalom/Láz", "en": "Pain/Fever"}, "FAJDALOMLAZ_MENU"),
-            ({"hu": "Mellkasi", "en": "Chest"}, None),
+            ({"hu": "Mellkasi", "en": "Chest"}, "MELLKASI_FAJDALOM"),
             ({"hu": "Egyéb", "en": "Other"}, None),
             ({"hu": "Keresés", "en": "Search"}, "KERESES"),
         ],
@@ -127,27 +132,60 @@ APP = {
 
     "ORR_VERZES": questionnaire(
         {"hu": "Orrvérzés", "en": "Nose bleed"},
+        keywords={
+            "hu": ["orrvérzés", "orr", "vérzés", "vérzékenység"],
+            "en": ["nosebleed", "nose bleed", "bleeding"],
+        },
         symptoms=[
             {
+                "id": "ORR_VERZEKENYSEG",
                 "type": "choice",
-                "text": {"hu": "Orrvérzés 1", "en": "Nose bleed 1"},
-                "layout": {"cols": 1},
-                "options": [
-                    {"hu": "Vérzékenység – Intenzíves kezelés korábban", "en": "Bleeding disorder – Previously treated in intensive care"},
-                    {"hu": "Vérzékenység – Intenzíves kezelés nem volt", "en": "Bleeding disorder – Not previously treated in intensive care"},
-                    {"hu": "Nincs vérzékenység", "en": "No bleeding disorder"},
-                ],
+                "text": {
+                    "hu": "Ismert-e vérzékenység?",
+                    "en": "Do you have a known bleeding disorder?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
             },
             {
+                "id": "ORR_INTENZIV",
                 "type": "choice",
-                "text": {"hu": "Orrvérzés 2", "en": "Nose bleed 2"},
+                "text": {
+                    "hu": "Kezelték-e vérzékenységgel intenzív osztályon?",
+                    "en": "Have you been treated in intensive care for a bleeding disorder?",
+                },
                 "layout": {"cols": 2},
-                "options": [
-                    {"hu": "Csillapíthatatlan / nyomásra sem csillapodó", "en": "Undamped / not dampened by pressure"},
-                    {"hu": "Nyomásra csillapodó", "en": "Dampened by pressure"},
-                    {"hu": "Jelenleg nem vérző – első/ritka orrvérzés", "en": "Currently not bleeding – first/rare nosebleed"},
-                    {"hu": "Jelenleg nem vérző - Visszatérő orrvérzés", "en": "Currently not bleeding - Recurrent nosebleeds"},
-                ],
+                "options": YES_NO_OPTIONS,
+            },
+            {
+                "id": "ORR_CSILLAPITHATO",
+                "type": "choice",
+                "text": {
+                    "hu": "Nyomásra csillapítható-e az orrvérzés?",
+                    "en": "Can the nosebleed be controlled with pressure?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
+            },
+            {
+                "id": "ORR_JELENLEG_VERZIK",
+                "type": "choice",
+                "text": {
+                    "hu": "Jelenleg vérzik-e az orra?",
+                    "en": "Is your nose currently bleeding?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
+            },
+            {
+                "id": "ORR_ELSO_ALKALOM",
+                "type": "choice",
+                "text": {
+                    "hu": "Első alkalommal jelentkezik-e orrvérzés?",
+                    "en": "Is this the first time you have had a nosebleed?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
             },
         ],
     ),
@@ -202,7 +240,7 @@ APP = {
             ({"hu": "Fájdalom, sérülés nem érte és légszomj", "en": "Pain, no injury, and shortness of breath"}, None),
             ({"hu": "Fájdalom, sérülés érte", "en": "Pain, suffered injury"}, "FAJDALOM"),
             ({"hu": "Fájdalom és Láz", "en": "Pain and fever"}, "LAZ"),
-            ({"hu": "Láz", "en": "Fever"}, None),
+            ({"hu": "Láz", "en": "Fever"}, "LAZ"),
         ],
     },
 
@@ -240,28 +278,104 @@ APP = {
 
     "LAZ": questionnaire(
         {"hu": "Láz", "en": "Fever"},
+        keywords={
+            "hu": ["láz", "hőemelkedés", "kiütés"],
+            "en": ["fever", "temperature", "rash"],
+        },
         symptoms=[
             {
+                "id": "LAZ_KIUTES",
                 "type": "choice",
-                "text": {"hu": "Mióta lázas?", "en": "How long have you had a fever?"},
-                "options": [
-                    {"hu": "Ma kezdődött", "en": "Started today"},
-                    {"hu": "1-3 napja", "en": "1-3 days"},
-                    {"hu": "3 napnál régebben", "en": "More than 3 days"},
-                ],
+                "text": {
+                    "hu": "Van-e kiütése?",
+                    "en": "Do you have a rash?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
             },
             {
+                "id": "LAZ_DAGANAT_IMMUN",
                 "type": "choice",
-                "text": {"hu": "Hidegrázása van?", "en": "Do you have chills?"},
-                "options": [
-                    {"hu": "Igen", "en": "Yes"},
-                    {"hu": "Nem", "en": "No"},
-                ],
+                "text": {
+                    "hu": "Ismert-e daganatos betegsége, vérképzőszervi betegsége vagy kap-e kemoterápiát vagy immunszupresszív kezelést?",
+                    "en": "Do you have a known cancer or blood disorder, or are you receiving chemotherapy or immunosuppressive therapy?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
             },
             {
+                "id": "LAZ_HOMERSEKLET",
                 "type": "measurement",
-                "text": {"hu": "Kérem helyezze a kezét a hőmérőre.", "en": "Please place your hand on the thermometer"},
+                "text": {
+                    "hu": "Kérem helyezze a kezét a hőmérőre.",
+                    "en": "Please place your hand on the thermometer.",
+                },
                 "device": "thermometer",
+                "answer_label": {"hu": "Testhőmérséklet", "en": "Body temperature"},
+            },
+        ],
+    ),
+
+    "MELLKASI_FAJDALOM": questionnaire(
+        {"hu": "Mellkasi fájdalom", "en": "Chest pain"},
+        keywords={
+            "hu": ["mellkas", "mellkasi fájdalom", "szív", "szívinfarktus", "szorító"],
+            "en": ["chest", "chest pain", "heart", "heart attack"],
+        },
+        symptoms=[
+            {
+                "id": "MELLKAS_KARDIOLOGIA",
+                "type": "choice",
+                "text": {
+                    "hu": "Volt-e már szívinfarktusa vagy kezelték-e szívpanaszokkal kardiológián?",
+                    "en": "Have you ever had a heart attack or been treated in cardiology for heart complaints?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
+            },
+            {
+                "id": "MELLKAS_EROSSEG",
+                "type": "choice",
+                "text": {
+                    "hu": "1-től 10-es skálán hogyan értékeli a fájdalom erősségét?",
+                    "en": "On a scale of 1 to 10, how do you rate the intensity of the pain?",
+                },
+                "layout": {"cols": 1},
+                "options": [
+                    {"hu": "8 és 10 között", "en": "Between 8 and 10"},
+                    {"hu": "4 és 7 között", "en": "Between 4 and 7"},
+                    {"hu": "4 alatt", "en": "Below 4"},
+                ],
+            },
+            {
+                "id": "MELLKAS_KET_HET",
+                "type": "choice",
+                "text": {
+                    "hu": "Több, mint két hete jelen van-e a fájdalom?",
+                    "en": "Has the pain been present for more than two weeks?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
+            },
+            {
+                "id": "MELLKAS_MELYEN",
+                "type": "choice",
+                "text": {
+                    "hu": "A teste belsejében, mélyen érzi a fájdalmat?",
+                    "en": "Do you feel the pain deep inside your body?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
+            },
+            {
+                "id": "MELLKAS_NYOMO",
+                "type": "choice",
+                "text": {
+                    "hu": "Nyomó vagy feszítő jellegű-e a fájdalom?",
+                    "en": "Is the pain pressing or tight in nature?",
+                },
+                "layout": {"cols": 2},
+                "options": YES_NO_OPTIONS,
             },
         ],
     ),
